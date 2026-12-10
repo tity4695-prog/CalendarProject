@@ -34,3 +34,29 @@ class Reminder(models.Model):
     def __str__(self):
         return self.event.title
 
+
+# Связь один к одному с событием
+class EventDetails(models.Model):
+    event = models.OneToOneField(
+        Event,
+        on_delete=models.CASCADE,
+        related_name="details"
+    )
+    additional_info = models.TextField(blank=True)
+
+    def __str__(self):
+        return f"Дополнительная информация: {self.event.title}"
+
+
+# Участники и связь многие ко многим
+class Participant(models.Model):
+    name = models.CharField(max_length=100)
+    email = models.EmailField(blank=True)
+    events = models.ManyToManyField(
+        Event,
+        related_name="participants",
+        blank=True
+    )
+
+    def __str__(self):
+        return self.name
