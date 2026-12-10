@@ -1,0 +1,228 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мой календарь</title>
+    <style>
+        body {
+            font-family:'Oxanium', sans-serif;
+            background: #000000;
+            margin: 0;
+            padding: 30px;
+            color: #7B68EE;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+        }
+
+h1 {
+    text-align: center;
+    color: #7B68EE;
+    font-size: 36px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-shadow: 0 0 15px rgba(123, 104, 238, 0.5);
+}
+
+.event {
+    background: #000000;
+    padding: 18px;
+    margin: 15px 0;
+    border-radius: 8px;
+    border-left: 4px solid #7B68EE;
+    box-shadow: 0 2px 5px #ddd;
+}
+form {
+    background: #080612;
+    border: 1px solid #7B68EE;
+    border-radius: 12px;
+    padding: 25px;
+    margin: 20px 0 35px;
+    box-shadow: 0 0 15px rgba(123, 104, 238, 0.25);
+}
+
+input, textarea, select {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 12px 0;
+    padding: 13px;
+    background: #000000;
+    color: #FFD700;
+    border: 1px solid #7B68EE;
+    border-radius: 6px;
+    font-family: 'Oxanium', sans-serif;
+    font-size: 15px;
+    outline: none;
+}
+input::placeholder,
+textarea::placeholder {
+    color: #7B68EE;
+    font-family: 'Oxanium', sans-serif;
+    opacity: 0.8;
+    text-shadow: 0 0 8px rgba(123, 104, 238, 0.5);
+}
+
+input:focus, textarea:focus, select:focus {
+    border-color: #FFD700;
+    box-shadow: 0 0 10px rgba(255, 215, 0, 0.35);
+}
+
+textarea {
+    min-height: 90px;
+    resize: vertical;
+}
+
+button {
+    display: block;
+    width: 100%;
+    margin-top: 18px;
+    padding: 14px;
+    background: #7B68EE;
+    color: #000000;
+    border: 1px solid #7B68EE;
+    border-radius: 6px;
+    font-family: 'Oxanium', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    background: #FFD700;
+    border-color: #FFD700;
+    box-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
+}
+
+h2 {
+    color: #7B68EE;
+    font-size: 25px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-shadow: 0 0 15px rgba(123, 104, 238, 0.9);
+
+}
+
+        .event h3 {
+            margin-top: 0;
+        }
+
+        .date {
+            color:#FFD700;
+            font-size: 14px;
+	 text-shadow: 0 0 15px rgba(255, 255, 255, 0.5)
+        }
+
+        .empty {
+            text-align: center;
+            padding: 30px;
+            background: white;
+            border-radius: 8px;
+        }
+
+        .admin {
+            display: block;
+            text-align: center;
+            margin-top: 25px;
+            color: #7B68EE;
+	    text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Мой календарь</h1>
+
+        <h2>Добавить событие</h2>
+<h2>Запланированные события</h2>
+<form method="GET">
+<label>Сортировка событий:</label>
+
+<select name="sort">
+    <option value="date"
+        {% if request.GET.sort == "date" or not request.GET.sort %}selected{% endif %}>
+        Сначала ближайшие
+    </option>
+
+    <option value="latest"
+        {% if request.GET.sort == "latest" %}selected{% endif %}>
+        Сначала поздние
+    </option>
+
+    <option value="title"
+        {% if request.GET.sort == "title" %}selected{% endif %}>
+        По названию (А–Я)
+    </option>
+</select>
+    <h2>Фильтр событий</h2>
+
+    <select name="category">
+        <option value="">Все категории</option>
+
+        {% for category in categories %}
+            <option value="{{ category.id }}"
+                {% if request.GET.category == category.id|stringformat:"s" %}selected{% endif %}>
+                {{ category.name }}
+            </option>
+        {% endfor %}
+    </select>
+
+    <button type="submit">Применить фильтр</button>
+    <a href="/" class="admin">Сбросить фильтр</a>
+</form>
+
+<form method="POST">
+    {% csrf_token %}
+    <input type="text" name="title" placeholder="Название события" required>
+    <textarea name="description" placeholder="Описание"></textarea>
+    <input type="date" name="date" required>
+    <input type="time" name="time" required>
+    <input type="text" name="place" placeholder="Место проведения">
+    <select name="category" required>
+        {% for category in categories %}
+            <option value="{{ category.id }}">{{ category.name }}</option>
+        {% endfor %}
+    </select>
+    <button type="submit">Добавить событие</button>
+</form>
+
+        {% for event in events %}
+            <div class="event">
+                <h3>{{ event.title }}</h3>
+
+                <p class="date">
+                    {{ event.date|date:"d.m.Y" }}
+                    в {{ event.time|time:"H:i" }}
+                </p>
+
+                {% if event.description %}
+                    <p>{{ event.description }}</p>
+                {% endif %}
+
+                {% if event.place %}
+                    <p>Место: {{ event.place }}</p>
+                {% endif %}
+
+                {% if event.category %}
+                    <p>Категория: {{ event.category.name }}</p>
+                {% endif %}
+            </div>
+        {% empty %}
+            <div class="empty">
+                Событий пока нет.
+            </div>
+        {% endfor %}
+
+        <a class="admin" href="/admin/">Управление календарём</a>
+    </div>
+</body>
+</html>
